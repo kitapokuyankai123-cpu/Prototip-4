@@ -1,0 +1,48 @@
+import os
+import zipfile
+
+# GitHub Pages üzerinde doðrudan yayýnlanabilecek defter atölyesi paketini oluþturur.
+PROJECT_DIR = "matrahat-prototip3-github"
+ZIP_PATH = "matrahat-prototip3-github.zip"
+
+README_CONTENT = """# Prototip 3 • Matematik Defterim (TÜBÝTAK 2204-B)
+
+Bu proje; 2–8. sýnýf Türkiye Yüzyýlý Maarif Modeli'ne uygun matematik sorularý, 6 boyutlu matematik kaygý anketi, 4-4-4 nefes egzersizi, stressiz modlu *Sayý Balonlarý* ve *Eþleþtirme Kartlarý* oyunlarý ile el yapýmý defter estetiðine sahip statik bir web uygulamasýdýr.
+
+## GitHub Pages ile Ücretsiz Yayýnlama
+1. GitHub'da yeni bir **Public Repository** oluþturun.
+2. `index.html` dosyasýný (ve isterseniz bu `README.md` dosyasýný) depoya yükleyin.
+3. Deponuzda **Settings › Pages** menüsüne girin.
+4. **Source** kýsmýndan `Deploy from a branch`, **Branch** olarak `main` / `/ (root)` seçip **Save** butonuna basýn.
+5. Birkaç dakika içinde siteniz `https://kullaniciadiniz.github.io/depo-adiniz/` adresinde yayýna alýnýr.
+
+## Kendi Video ve Sorularýnýzý Ekleme
+- `index.html` içindeki `VIDEOS` dizisine kendi YouTube/ders video baðlantýlarýnýzý ekleyebilirsiniz.
+- `QUESTIONS` dizisine `sinif`, `tema`, `alt`, `soru`, `sec`, `dogru`, `ipucu` ve `etiket` alanlarýyla yeni sorular ekleyebilirsiniz.
+"""
+
+def main():
+    try:
+        os.makedirs(PROJECT_DIR, exist_ok=True)
+        html_source = open("index.html", "r", encoding="utf-8").read() if os.path.exists("index.html") else None
+
+        if html_source:
+            with open(os.path.join(PROJECT_DIR, "index.html"), "w", encoding="utf-8") as f:
+                f.write(html_source)
+
+        with open(os.path.join(PROJECT_DIR, "README.md"), "w", encoding="utf-8") as f:
+            f.write(README_CONTENT)
+
+        with zipfile.ZipFile(ZIP_PATH, "w", zipfile.ZIP_DEFLATED) as zf:
+            for root, _, files in os.walk(PROJECT_DIR):
+                for file in files:
+                    full_path = os.path.join(root, file)
+                    rel_path = os.path.relpath(full_path, PROJECT_DIR)
+                    zf.write(full_path, arcname=rel_path)
+
+        print("Paket hazýrlandý:", ZIP_PATH)
+    except Exception as exc:
+        print("Paket oluþturulurken hata:", exc)
+
+if __name__ == "__main__":
+    main()
